@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AI tutor for the Software Engineering syllabus, Units I to V.">
+<title>SE Tutor</title>
+<style>
+:root{color-scheme:light;--bg:#f2f5f9;--surface:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#0f766e;--soft:#dcf3ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px max(18px,calc((100vw - 1180px)/2));background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}.mark{background:var(--accent);color:white;border-radius:12px;padding:10px 12px;font-weight:800}.brand h1{font-size:20px;margin:0}.brand p{margin:0;color:var(--muted);font-size:12px}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-weight:600}button:hover{border-color:var(--accent);color:var(--accent)}
+main{max-width:1180px;margin:22px auto;padding:0 16px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;height:calc(100vh - 100px)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;min-height:0}
+.syllabus{padding:18px;overflow:auto}.syllabus h2{font-size:15px;margin:0 0 14px}
+.unit{border:1px solid var(--line);border-radius:12px;margin:9px 0;overflow:hidden}.unit button{border:0;border-radius:0;width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;padding:12px}.topics{display:none;padding:0 10px 10px}.unit.open .topics{display:block}.topic{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:7px 9px;font-size:13px;font-weight:500}
+.chat{display:flex;flex-direction:column;min-width:0}.chat-head{padding:16px 20px;border-bottom:1px solid var(--line)}.chat-head h2{font-size:16px;margin:0}.chat-head p{color:var(--muted);margin:3px 0 0;font-size:12px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line)}select{border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:white;font:inherit}
+.messages{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}.welcome{margin:auto;text-align:center;color:var(--muted);max-width:450px}.welcome h2{color:var(--ink)}
+.message{max-width:85%;padding:12px 15px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:var(--soft)}.assistant{align-self:flex-start;background:#f4f6f8}
+.composer{border-top:1px solid var(--line);padding:14px;display:flex;gap:10px}.composer textarea{flex:1;resize:vertical;min-height:48px;max-height:150px;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit}.send{background:var(--accent);border-color:var(--accent);color:white;padding:10px 20px}.status{font-size:12px;color:var(--muted);padding:0 18px 10px}
+@media(max-width:760px){main{display:flex;flex-direction:column;height:auto;min-height:calc(100vh - 78px)}.syllabus{max-height:260px}.chat{height:65vh;min-height:520px}header{padding:14px 16px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">SE</div><div><h1>SE Tutor</h1><p>Software Engineering · AI study companion</p></div></div><button id="clear">Clear chat</button></header>
+<main>
+<aside class="panel syllabus"><h2>Course syllabus · Units I–V</h2><div id="units"></div></aside>
+<section class="panel chat">
+<div class="chat-head"><h2>Ask your Software Engineering tutor</h2><p>Choose a unit and answer style, then ask a question.</p></div>
+<div class="controls"><select id="unit"><option value="0">All units</option><option value="1">Unit I</option><option value="2">Unit II</option><option value="3">Unit III</option><option value="4">Unit IV</option><option value="5">Unit V</option></select><select id="mode"><option value="explain">Explain</option><option value="exam">Exam answer</option><option value="notes">Quick notes</option><option value="quiz">Quiz me</option><option value="compare">Compare</option></select></div>
+<div class="messages" id="messages"><div class="welcome"><h2>Welcome to SE Tutor</h2><p>Explore the syllabus or ask for a concept explanation, exam-ready answer, revision notes, or a quiz.</p><button class="starter" data-q="Explain the Software Development Life Cycle with a simple diagram.">Explain SDLC</button> <button class="starter" data-q="Give me quick revision notes on software requirements.">Revision notes</button></div></div>
+<div class="status" id="status" aria-live="polite">Your conversation stays in this browser.</div>
+<form class="composer" id="form"><textarea id="prompt" placeholder="Ask a question about Software Engineering…" required></textarea><button class="send" type="submit">Send</button></form>
+</section>
+</main>
+<script>
+const UNITS=[
+{title:"Introduction to Software Engineering and Process Models",topics:["Software Engineering Fundamentals","Software Process","Software Process Models","Waterfall Model","Incremental Model","Evolutionary Process Models","Specialized Process Models","Agile Development","Scrum"]},
+{title:"Requirements Engineering and System Modelling",topics:["Requirements Engineering","Functional and Non-functional Requirements","Requirements Elicitation","Requirements Analysis","Requirements Validation","Requirements Management","Use Case Modelling","Data Flow Diagrams","Class and Sequence Diagrams"]},
+{title:"Software Design and Architecture",topics:["Design Concepts","Design Principles","Architectural Design","Architectural Styles","Component-level Design","User Interface Design","Design Patterns","Object-Oriented Design","UML Design Models"]},
+{title:"Software Testing and Metrics",topics:["Software Testing Fundamentals","Testing Strategies","Unit Testing","Integration Testing","Validation Testing","System Testing","White-Box Testing","Black-Box Testing","Art of Debugging","Product Metrics","Software Quality","Metrics for Analysis Model","Metrics for Design Model","Metrics for Source Code","Metrics for Testing","Metrics for Maintenance"]},
+{title:"Quality Management, Release Management, and Product Sustenance",topics:["Quality Concepts","Software Quality Assurance (SQA)","Software Reviews","Formal Technical Reviews","Statistical Software Quality Assurance","Software Reliability","Release Management","Release Planning","Development and Build Plans","Release Strategies","Post-Deployment Monitoring","Product Sustenance","Software Maintenance","Updates","End of Life (EOL)","Migration Strategies"]}
+];
+const unitContainer=document.getElementById("units");
+UNITS.forEach((u,i)=>{const el=document.createElement("div");el.className="unit";const b=document.createElement("button");b.innerHTML="<strong>UNIT "+["I","II","III","IV","V"][i]+" · "+u.title+"</strong><span>+</span>";b.onclick=()=>el.classList.toggle("open");el.appendChild(b);const t=document.createElement("div");t.className="topics";u.topics.forEach(topic=>{const x=document.createElement("button");x.className="topic";x.textContent=topic;x.onclick=()=>{document.getElementById("unit").value=String(i+1);document.getElementById("prompt").value="Explain "+topic+" with an example.";document.getElementById("prompt").focus()};t.appendChild(x)});el.appendChild(t);unitContainer.appendChild(el)});
+const messages=document.getElementById("messages"), form=document.getElementById("form"), prompt=document.getElementById("prompt"), status=document.getElementById("status");
+let turns=[];
+function addMessage(role,text){const empty=messages.querySelector(".welcome");if(empty)empty.remove();const div=document.createElement("div");div.className="message "+role;div.textContent=text;messages.appendChild(div);messages.scrollTop=messages.scrollHeight;return div}
+document.querySelectorAll(".starter").forEach(b=>b.onclick=()=>{prompt.value=b.dataset.q;form.requestSubmit()});
+form.addEventListener("submit",async e=>{e.preventDefault();const text=prompt.value.trim();if(!text)return;prompt.value="";turns.push({role:"user",text,mode:document.getElementById("mode").value,unit:Number(document.getElementById("unit").value)});addMessage("user",text);const reply=addMessage("assistant","");status.textContent="Tutor is thinking…";document.querySelector(".send").disabled=true;
+try{const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({turns})});if(!response.ok){let data={};try{data=await response.json()}catch{};throw new Error(data.code==="not_configured"?"The tutor is not configured. Add GEMINI_API_KEY in Vercel Environment Variables and redeploy.":data.code==="rate_limited"?"Too many questions in a short time. Please wait a few minutes.":"The tutor could not respond. Please try again.");}
+const reader=response.body.getReader(),decoder=new TextDecoder();let answer="",done=false;while(!done){const part=await reader.read();done=part.done;if(part.value){let chunk=decoder.decode(part.value,{stream:true});answer+=chunk;reply.textContent=answer;messages.scrollTop=messages.scrollHeight;}}
+turns.push({role:"assistant",text:answer});status.textContent="Answer complete.";
+}catch(err){reply.textContent=err.message;turns.pop();status.textContent="Please check the deployment settings or try again.";}finally{document.querySelector(".send").disabled=false;prompt.focus();}
+});
+document.getElementById("clear").onclick=()=>{turns=[];messages.innerHTML='<div class="welcome"><h2>Chat cleared</h2><p>Ask a new Software Engineering question to begin.</p></div>';status.textContent="Your conversation stays in this browser."};
+</script>
+</body></html>
